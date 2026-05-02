@@ -1,0 +1,36 @@
+# Ortam
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Dağıtım
+dist/
+build/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Loglar
+*.log
+logs/
+
+# Veritabanı / cache
+*.db
+*.sqlite
+redis-data/
+postgres-data/
+
+# Docker
+docker-compose.override.yml

@@ -1,0 +1,32 @@
+[project]
+name = "gayrimenkul-satis"
+version = "1.0.0"
+description = "Gayrimenkul satış otomasyon sistemi — CrewAI + OpenClaw + Bitrix24"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools]>=1.14.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "httpx>=0.27.0",
+    "redis>=5.0.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.scripts]
+gayrimenkul-satis = "gayrimenkul_satis.main:run"
+run = "gayrimenkul_satis.main:run"
+train = "gayrimenkul_satis.main:train"
+replay = "gayrimenkul_satis.main:replay"
+test = "gayrimenkul_satis.main:test"
+mcp-server = "uvicorn:main"
+
+[tool.crewai]
+type = "flow"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gayrimenkul_satis"]

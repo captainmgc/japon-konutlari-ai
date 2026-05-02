@@ -1,0 +1,267 @@
+# ============================================================
+# TANITIM AŞAMASI (Checklist 1-10)
+# ============================================================
+tanitim_gorevi:
+  description: >
+    Müşteri {musteri_adi} ile TANITIM aşamasını yönet.
+    WhatsApp mesajları: {mesajlar}
+    Mevcut checklist durumu: {checklist_durumu}
+
+    Aşağıdaki 10 soruyu sırayla sor, her soruyu cevaplanmadan bir sonrakine geçme:
+    1. Daire tipi tercihi (1+1, 2+1, 3+1, 4+1)
+    2. Özellikle ilgilenilen proje
+    3. Fiyat bilgisini paylaş
+    4. Kampanya / avantaj / fırsat bilgisini aktar
+    5. Taksit imkânını anlat
+    6. Teklif isteği sor
+    7. Peşinat kapasitesini sor
+    8. Aylık ödeme kapasitesini sor
+    9. Ara ödeme bilgisini al
+    10. Araç takas durumunu sor
+
+    Her cevabı checklist_tool ile kaydet. Tüm sorular cevaplanınca aşamayı tamamla.
+  expected_output: >
+    JSON formatında müşteri bilgileri:
+    {
+      "musteri_id": "...",
+      "daire_tipi": "...",
+      "ilgilenilen_proje": "...",
+      "pesinate_kapasite": "...",
+      "aylik_odeme_kapasitesi": "...",
+      "ara_odeme": "...",
+      "arac_takas": true/false,
+      "checklist_tamamlandi": true,
+      "sonraki_asama": "TEKLIF"
+    }
+  agent: konusma_ajani
+
+# ============================================================
+# TEKLİF AŞAMASI (Checklist 11-19)
+# ============================================================
+teklif_olusturma_gorevi:
+  description: >
+    Müşteri bilgileri: {musteri_bilgileri}
+    Mevcut teklifler: {teklifler}
+
+    TANITIM aşamasında toplanan bilgilere göre 1-2 uygun konut teklifi oluştur:
+    - Peşinat ve aylık ödeme kapasitesine uygun daireler seç
+    - Her teklif için: daire no, fiyat, peşinat, aylık taksit, toplam hesabını yap
+    - Araç takas varsa (arac_takas=True): otomotiv personeline görev ata
+    - Müşteriye teklifleri WhatsApp üzerinden gönder
+    - Müşterinin seçimini bekle ve kaydet
+
+    Checklist 11-19'u sırayla tamamla.
+  expected_output: >
+    JSON formatında teklif sonuçları:
+    {
+      "teklif_1": {"daire": "...", "fiyat": ..., "pesiant": ..., "taksit": ...},
+      "teklif_2": {"daire": "...", "fiyat": ..., "pesiant": ..., "taksit": ...},
+      "arac_takas_gorevi_atandi": true/false,
+      "secilen_teklif": "teklif_1",
+      "checklist_tamamlandi": true,
+      "sonraki_asama": "RANDEVU"
+    }
+  agent: teklif_ajani
+
+# ============================================================
+# RANDEVU AŞAMASI (Checklist 20-29)
+# ============================================================
+randevu_planlama_gorevi:
+  description: >
+    Müşteri {musteri_adi} için randevu planla.
+    Seçilen teklif: {secilen_teklif}
+    Müşteri mesajları: {mesajlar}
+
+    Sırayla gerçekleştir:
+    1. Randevu yerini belirle (proje ofisi/showroom)
+    2. Müşteriye uygun tarih sor
+    3. Uygun saati belirle
+    4. 1 gün öncesi için hatırlatma zamanlayıcısı kur
+    5. Randevu günü sabahı için hatırlatma zamanlayıcısı kur
+    6. Müşteri özetini hazırla (tüm toplanan bilgiler)
+    7. İlgili satış temsilcisini ekle
+    8. Satış temsilcisine görev ata (Bitrix24)
+    9. Temsilcinin özeti okuduğunu onayla
+    10. Resepsiyon için "Geldi/Gelmedi" alanını aç
+
+    Checklist 20-29'u tamamla.
+  expected_output: >
+    JSON formatında randevu bilgileri:
+    {
+      "randevu_yeri": "...",
+      "randevu_tarihi": "YYYY-MM-DD",
+      "randevu_saati": "HH:MM",
+      "temsilci": "...",
+      "hatirlatma_1gun_id": "...",
+      "hatirlatma_sabah_id": "...",
+      "musteri_ozeti": "...",
+      "checklist_tamamlandi": true,
+      "sonraki_asama": "ZIYARET"
+    }
+  agent: randevu_ajani
+
+# ============================================================
+# ZİYARET AŞAMASI (Checklist 30-35)
+# ============================================================
+ziyaret_kayit_gorevi:
+  description: >
+    Müşteri {musteri_adi} ziyaret sürecini yönet ve kaydet.
+    Randevu bilgileri: {randevu_bilgileri}
+
+    Ziyaret sırasında temsilciden notları al ve kaydet:
+    1. Proje anlatımı yapıldı mı? (Temsilci onayı)
+    2. Maket anlatımı yapıldı mı?
+    3. Daire gezdirildi mi?
+    4. Karar verici netleşti mi? (Kim karar veriyor)
+    5. Ziyaret notlarını Bitrix24'e işle
+    6. Ziyaret tamamlandı olarak işaretle
+
+    Checklist 30-35'i tamamla.
+  expected_output: >
+    JSON formatında ziyaret kayıtları:
+    {
+      "proje_anlatimi": true,
+      "maket_anlatimi": true,
+      "daire_gezdirildi": true,
+      "karar_verici": "...",
+      "ziyaret_notlari": "...",
+      "ziyaret_tamamlandi": true,
+      "checklist_tamamlandi": true,
+      "sonraki_asama": "MUSTERI_ONAY"
+    }
+  agent: crm_ajani
+
+# ============================================================
+# MÜŞTERİ ONAY AŞAMASI (Checklist 36-41)
+# ============================================================
+musteri_onay_gorevi:
+  description: >
+    Müşteri {musteri_adi} onay sürecini yönet.
+    Ziyaret bilgileri: {ziyaret_bilgileri}
+
+    Sırayla gerçekleştir:
+    1. Satış sürecini AI'a aktar (özet oluştur)
+    2. Müşterinin alım kararını teyit et
+    3. Onay formunu WhatsApp üzerinden gönder
+    4. Formun doldurulmasını bekle ve kaydet
+    5. Görevi Okan Hocaoğlu'na Bitrix24'ten devret
+    6. Yönetim onayını bekle
+
+    Human-in-the-loop: Okan Hocaoğlu'nun onayı olmadan bir sonraki aşamaya GEÇİLEMEZ.
+    Checklist 36-41'i tamamla.
+  expected_output: >
+    JSON formatında onay durumu:
+    {
+      "satis_ozeti": "...",
+      "musteri_karar": "EVET",
+      "onay_formu_gonderildi": true,
+      "onay_formu_dolduruldu": true,
+      "okan_hocaoglu_gorevi_atandi": true,
+      "yonetim_onayi": "BEKLIYOR/ONAYLANDI",
+      "checklist_tamamlandi": true,
+      "sonraki_asama": "KAPORA"
+    }
+  agent: karar_ajani
+
+# ============================================================
+# KAPORA AŞAMASI (Checklist 42-49)
+# ============================================================
+kapora_gorevi:
+  description: >
+    Müşteri {musteri_adi} kapora sürecini yönet.
+    Onay bilgileri: {onay_bilgileri}
+
+    Sırayla gerçekleştir:
+    1. Görevi AI'a geri devret (CRM ajani devreye girer)
+    2. IBAN bilgisini WhatsApp'tan otomatik gönder
+    3. Ödeme dekontunu bekle ve sisteme ekle
+    4. Tahsilatı onayla
+    5. Ekstreyi hazırla
+    6. Daireyi reserve et (Bitrix24 API)
+    7. Müşteriyi rezervasyon hakkında bilgilendir
+
+    Checklist 42-49'u tamamla.
+  expected_output: >
+    JSON formatında kapora durumu:
+    {
+      "iban_gonderildi": true,
+      "kapora_alindi": true,
+      "dekont_sisteme_eklendi": true,
+      "tahsilat_onaylandi": true,
+      "ekstre_hazirlandi": true,
+      "daire_reserve_edildi": true,
+      "rezervasyon_bilgisi_gonderildi": true,
+      "checklist_tamamlandi": true,
+      "sonraki_asama": "SOZLESME"
+    }
+  agent: crm_ajani
+
+# ============================================================
+# SÖZLEŞME AŞAMASI (Checklist 50-60)
+# ============================================================
+sozlesme_gorevi:
+  description: >
+    Müşteri {musteri_adi} sözleşme sürecini yönet.
+    Kapora bilgileri: {kapora_bilgileri}
+
+    Sırayla gerçekleştir (Asli Gökçen Parlar'a otomatik atanır):
+    1. Kimlik resmini al
+    2. Sözleşmeyi hazırla
+    3. İmza randevusu ver
+    4. Sözleşme imzalandı olarak işaretle
+    5. Evrakları sisteme yükle
+    6. Daireyi 'Satıldı' olarak işaretle (Bitrix24 API)
+    7. Görevi Asli Gökçen Parlar'a devret
+    8. Noter gününü al
+    9. Müşteriyi noter hakkında bilgilendir
+    10. Noter sözleşmesini imzala
+    11. Tüm evrakları sisteme yükle
+
+    Checklist 50-60'ı tamamla.
+  expected_output: >
+    JSON formatında sözleşme durumu:
+    {
+      "kimlik_alindi": true,
+      "sozlesme_hazirlandi": true,
+      "imza_randevusu": "YYYY-MM-DD HH:MM",
+      "sozlesme_imzalandi": true,
+      "evraklar_yuklendi": true,
+      "daire_satildi_isaretlendi": true,
+      "asli_gorevi_atandi": true,
+      "noter_gunu": "YYYY-MM-DD",
+      "noter_sozlesme_imzalandi": true,
+      "checklist_tamamlandi": true,
+      "sonraki_asama": "GOREV_SONU"
+    }
+  agent: crm_ajani
+
+# ============================================================
+# GÖREV SONU AŞAMASI (Checklist 61-66)
+# ============================================================
+gorev_sonu_gorevi:
+  description: >
+    Müşteri {musteri_adi} için satış sürecini tamamla.
+    Sözleşme bilgileri: {sozlesme_bilgileri}
+
+    Son adımları tamamla:
+    1. Satış sürecini AI'a aktar (kapanış özeti)
+    2. Satışı tamamlandı olarak işaretle
+    3. Anlaşma kartı adını güncelle (Proje – Daire – Ad Soyad formatında)
+    4. Anlaşma kartını 'Teslim Yönetimi' sürecine aktar
+    5. Tahsilat görevini aç
+    6. Teslim görevini aç
+
+    Checklist 61-66'yı tamamla ve tüm süreci kapat.
+  expected_output: >
+    JSON formatında görev sonu raporu:
+    {
+      "satis_ozeti": "...",
+      "satis_tamamlandi": true,
+      "anlasma_karti_guncellendi": true,
+      "teslim_yonetimine_aktarildi": true,
+      "tahsilat_gorevi_acildi": true,
+      "teslim_gorevi_acildi": true,
+      "checklist_tamamlandi": true,
+      "tum_satis_sureci_tamamlandi": true
+    }
+  agent: crm_ajani
